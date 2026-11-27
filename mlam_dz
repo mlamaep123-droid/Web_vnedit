@@ -1,0 +1,1042 @@
+```html
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Vu Manh Lam Designer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #030305;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Nền hạt bụi sao cố định */
+    #starfieldCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Hiệu ứng nghiêng 3D cho thẻ ID / Lanyard */
+    .lanyard-scene {
+      perspective: 1200px;
+    }
+
+    .lanyard-card {
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+    }
+
+    .lanyard-strap {
+      background: linear-gradient(90deg, #18181b 0%, #3f3f46 50%, #18181b 100%);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Hiệu ứng lớp overlay trên chân dung About Me */
+    .layer-spider-mask {
+      background: radial-gradient(circle at 50% 24%, rgba(220, 38, 38, 0.88) 0%, rgba(153, 27, 27, 0.65) 48%, transparent 72%);
+      mix-blend-mode: screen;
+    }
+
+    .layer-spider-suit {
+      background: linear-gradient(180deg, transparent 34%, rgba(220, 38, 38, 0.72) 40%, rgba(29, 78, 216, 0.78) 78%, rgba(15, 23, 42, 0.9) 100%);
+      mix-blend-mode: hard-light;
+    }
+
+    .layer-neon-glow {
+      box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.45), 0 0 35px rgba(168, 85, 247, 0.25);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+    }
+
+    /* Thanh cuộn tinh tế */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+  </style>
+</head>
+<body class="bg-[#030305] text-zinc-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- 1. MÀN HÌNH LOADING (0% -> 100%) -->
+  <div id="loadingScreen" class="fixed inset-0 z-50 bg-[#030305] flex flex-col items-center justify-center transition-opacity duration-700">
+    <canvas id="loaderCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div class="relative z-10 flex flex-col items-center px-6 text-center">
+      <div class="text-xs font-mono uppercase tracking-[0.28em] text-zinc-400 mb-3">
+        Initializing 3D Experience
+      </div>
+      <div id="loadingPercent" class="text-6xl sm:text-7xl font-black tracking-tight text-white font-mono">
+        0<span class="text-2xl sm:text-3xl text-sky-400 ml-1">%</span>
+      </div>
+      <div class="w-56 sm:w-72 h-1 bg-zinc-800 rounded-full overflow-hidden mt-6">
+        <div id="loadingBar" class="h-full w-0 bg-gradient-to-r from-sky-400 via-indigo-400 to-fuchsia-400 transition-all duration-150"></div>
+      </div>
+      <p class="mt-4 text-xs text-zinc-500 font-mono">Vu Manh Lam Designer — Portfolio</p>
+    </div>
+  </div>
+
+  <!-- Nền sao / hạt bụi toàn trang -->
+  <canvas id="starfieldCanvas"></canvas>
+
+  <!-- 2. THANH ĐIỀU HƯỚNG DẠNG PILL Ở TRÊN CÙNG -->
+  <header class="fixed top-4 inset-x-0 z-40 flex justify-center px-4">
+    <nav aria-label="Điều hướng chính" class="flex items-center gap-1 sm:gap-2 bg-zinc-900/80 backdrop-blur-xl border border-white/10 rounded-full px-2 py-1.5 shadow-2xl shadow-black/70">
+      <a href="#home" class="nav-link px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-white bg-white/10 transition">Home</a>
+      <a href="#about" class="nav-link px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">About</a>
+      <a href="#portfolio" class="nav-link px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">Portfolio</a>
+      <a href="#contact" class="nav-link px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition">Contact</a>
+      <button id="openCustomizerBtn" type="button" class="ml-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 border border-sky-400/30 transition cursor-pointer">
+        Tùy chỉnh
+      </button>
+    </nav>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <div class="relative z-10">
+
+    <!-- 3. HERO SECTION ("Welcome to My Portfolio") -->
+    <section id="home" class="min-h-screen flex items-center pt-24 pb-16 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+        <!-- Cột trái: Typography & CTA -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-zinc-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Interactive 3D Portfolio</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl xl:text-7xl font-black tracking-tight leading-[1.06] text-white">
+            Welcome to <br />
+            <span class="bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
+              My Portfolio
+            </span>
+          </h1>
+
+          <!-- Tagline "Creative Mark |" -->
+          <div class="flex items-center gap-2 text-lg sm:text-2xl font-bold text-sky-400 font-mono">
+            <span id="heroTaglineText">Creative Mark</span>
+            <span class="inline-block w-[2px] h-6 sm:h-7 bg-sky-400 animate-pulse">|</span>
+          </div>
+
+          <p id="heroIntroText" class="text-zinc-400 text-sm sm:text-base md:text-lg leading-relaxed max-w-xl">
+            Xin chào! Mình là <strong class="text-zinc-100 font-semibold">Vu Manh Lam</strong> — Designer &amp; Creative Explorer đam mê thiết kế đồ họa, trải nghiệm thị giác 3D tương tác và kể chuyện sáng tạo qua từng giao diện.
+          </p>
+
+          <!-- Nút CTA -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <a href="#portfolio" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white text-zinc-950 font-bold text-sm hover:bg-zinc-200 transition shadow-lg shadow-white/10">
+              <span>Xem Dự Án</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+            <a href="#contact" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-sm border border-white/15 transition">
+              <span>Liên Hệ Ngay</span>
+            </a>
+          </div>
+
+          <!-- Liên kết mạng xã hội -->
+          <div class="flex items-center gap-4 pt-3 text-zinc-400">
+            <span class="text-xs font-mono uppercase tracking-wider text-zinc-500">Find me</span>
+            <a href="#contact" aria-label="Instagram" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#contact" aria-label="Behance / Dribbble" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22 7h-7v-2h7v2zm1.726 10c-.442 1.297-2.029 3-5.101 3-3.074 0-5.564-1.729-5.564-5.675 0-3.91 2.325-5.92 5.466-5.92 3.082 0 4.964 1.782 5.375 4.426.078.506.109 1.188.095 2.14h-8.027c.13 3.211 3.483 3.312 4.588 2.029h3.168zm-7.686-4h4.965c-.105-1.547-1.136-2.219-2.477-2.219-1.466 0-2.277.768-2.488 2.219zm-9.574 6.988h-6.466v-14.967h6.958c5.476.021 5.582 4.544 2.712 6.963 3.443 1.076 3.749 8.004-3.204 8.004zm-3.466-8.902h3.489c2.222 0 2.711-2.999-.189-2.999h-3.3v2.999zm0 6.017h3.889c2.711 0 3.005-3.112-.111-3.112h-3.778v3.112z"/></svg>
+            </a>
+            <a href="#contact" aria-label="Email" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Cột phải: Thẻ ID / Lanyard 3D tương tác + QR Code + chuyển/tải ảnh -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div class="lanyard-scene w-full max-w-[330px] flex flex-col items-center">
+            <!-- Dây đeo Lanyard phía trên -->
+            <div class="lanyard-strap w-3.5 h-16 rounded-full -mb-2 relative z-0"></div>
+            <div class="w-6 h-4 rounded-md bg-zinc-700 border border-zinc-500 z-10 -mb-1.5 shadow"></div>
+
+            <!-- Thẻ ID 3D -->
+            <div id="idBadgeCard" class="lanyard-card w-full bg-zinc-900/95 border border-white/15 rounded-2xl p-4 shadow-2xl shadow-black/80 relative overflow-hidden">
+              <!-- Viền phát sáng nhẹ khi di chuột -->
+              <div id="badgeGlare" class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300" style="background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.22), transparent 65%);"></div>
+
+              <!-- Header thẻ -->
+              <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-400 pb-3 border-b border-white/10">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                  ALL ACCESS PASS
+                </span>
+                <span>#VML-2026</span>
+              </div>
+
+              <!-- Khung ảnh chân dung trong thẻ ID -->
+              <div class="relative mt-3 aspect-[4/4.3] w-full rounded-xl overflow-hidden bg-zinc-950 border border-white/10 group">
+                <img
+                  id="badgePhoto"
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80"
+                  alt="Ảnh thẻ Vu Manh Lam"
+                  class="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105"
+                  onerror="this.onerror=null; this.src='https://placehold.co/600x650/18181b/f4f4f5?text=VU+MANH+LAM';"
+                />
+                <button
+                  id="cycleBadgePhotoBtn"
+                  type="button"
+                  title="Đổi ảnh mẫu"
+                  class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black text-[11px] font-medium text-white border border-white/15 backdrop-blur-md transition cursor-pointer"
+                >
+                  Đổi ảnh
+                </button>
+              </div>
+
+              <!-- Thông tin tên & chức danh trên thẻ -->
+              <div class="mt-3.5 flex items-end justify-between gap-2">
+                <div>
+                  <div id="badgeName" class="text-lg font-black tracking-tight text-white uppercase">
+                    VU MANH LAM
+                  </div>
+                  <div id="badgeRole" class="text-[11px] font-mono font-semibold tracking-wider text-sky-400 uppercase mt-0.5">
+                    DEVELOPER &amp; DESIGNER
+                  </div>
+                </div>
+
+                <!-- QR Code SVG động -->
+                <div class="bg-white p-1.5 rounded-lg shrink-0 shadow-inner" title="Scan Portfolio QR">
+                  <svg id="dynamicQrSvg" class="w-12 h-12 text-zinc-950" viewBox="0 0 21 21" fill="currentColor">
+                    <!-- Được sinh tự động bằng JS -->
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Footer thẻ -->
+              <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-zinc-500">
+                <span>PORTFOLIO ID</span>
+                <span class="text-zinc-300">VU MANH LAM DESIGNER</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nút tải ảnh thẻ cá nhân nhanh -->
+          <div class="mt-4 flex items-center gap-2">
+            <label class="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-zinc-300 cursor-pointer transition">
+              Tải ảnh thẻ của bạn
+              <input id="badgeUploadInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="cycleBadgePhotoBtnSecondary" type="button" class="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-zinc-400 hover:text-white transition cursor-pointer">
+              Ảnh tiếp theo
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. ABOUT ME SECTION ("ABOUT ME") -->
+    <section id="about" class="py-24 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto border-t border-white/5">
+      <div class="text-center mb-14">
+        <span class="text-xs font-mono uppercase tracking-[0.25em] text-zinc-500">Profile &amp; Mindset</span>
+        <h2 class="mt-2 text-3xl sm:text-5xl font-black tracking-tight text-white">ABOUT ME</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Cột trái -->
+        <div class="lg:col-span-4 space-y-4">
+          <p class="text-xs font-mono uppercase tracking-[0.22em] text-zinc-400">
+            XIN CHÀO, MÌNH LÀ
+          </p>
+          <h3 id="aboutName" class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            Vu Manh Lam
+          </h3>
+          <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono font-semibold text-sky-400 bg-sky-500/10 border border-sky-400/20 px-3 py-1.5 rounded-lg">
+            <span>DESIGNER</span>
+            <span>•</span>
+            <span>CREATIVE EXPLORER</span>
+          </div>
+          <p id="aboutBio" class="text-sm sm:text-base text-zinc-400 leading-relaxed pt-1">
+            Mình tập trung biến những ý tưởng sáng tạo thành sản phẩm trực quan sắc nét, kết hợp thẩm mỹ thiết kế hiện đại và chuyển động tương tác mượt mà trên trình duyệt.
+          </p>
+          <div class="pt-2">
+            <a href="#contact" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-semibold text-white transition">
+              <span>Kết nối với mình</span>
+              <span>→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Khung chân dung trung tâm + chuyển lớp hiệu ứng + tải ảnh -->
+        <div class="lg:col-span-4 flex flex-col items-center">
+          <div class="relative w-full max-w-[320px] aspect-[3/3.8] rounded-3xl overflow-hidden bg-zinc-900 border border-white/15 shadow-2xl">
+            <img
+              id="aboutPortraitImg"
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80"
+              alt="Chân dung Vu Manh Lam"
+              class="w-full h-full object-cover object-top transition-all duration-500"
+              onerror="this.onerror=null; this.src='https://placehold.co/600x760/18181b/f4f4f5?text=PORTRAIT';"
+            />
+
+            <!-- Lớp hiệu ứng 1: Spider-Man Mask & Suit Overlay -->
+            <div id="layerSpiderMask" class="hidden pointer-events-none absolute inset-0 layer-spider-mask transition-opacity duration-300"></div>
+            <div id="layerSpiderSuit" class="hidden pointer-events-none absolute inset-0 layer-spider-suit transition-opacity duration-300"></div>
+            <svg id="layerSpiderWebSvg" class="hidden pointer-events-none absolute inset-0 w-full h-full opacity-45 text-white" viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="0.7">
+              <circle cx="100" cy="70" r="18" />
+              <circle cx="100" cy="70" r="36" />
+              <circle cx="100" cy="70" r="56" />
+              <line x1="100" y1="0" x2="100" y2="260" />
+              <line x1="0" y1="70" x2="200" y2="70" />
+              <line x1="15" y1="5" x2="185" y2="145" />
+              <line x1="185" y1="5" x2="15" y2="145" />
+            </svg>
+
+            <!-- Lớp hiệu ứng 2: Neon / Glow Layer -->
+            <div id="layerNeonGlow" class="hidden pointer-events-none absolute inset-0 layer-neon-glow transition-all duration-300"></div>
+
+            <!-- Badge chế độ hiện tại -->
+            <div id="activeLayerBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[11px] font-mono text-zinc-200">
+              Layer: Normal
+            </div>
+          </div>
+
+          <!-- Bộ chuyển lớp hiệu ứng & tải ảnh chân dung -->
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" data-layer="normal" class="layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-zinc-950 transition cursor-pointer">
+              Normal
+            </button>
+            <button type="button" data-layer="spider" class="layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-rose-300 border border-rose-500/30 transition cursor-pointer">
+              Spider Suit
+            </button>
+            <button type="button" data-layer="neon" class="layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-sky-300 border border-sky-500/30 transition cursor-pointer">
+              Neon Glow
+            </button>
+            <label class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/15 cursor-pointer transition">
+              Tải ảnh
+              <input id="aboutPortraitInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Cột phải: SÁNG TẠO + CÔNG NGHỆ -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="text-xs font-mono uppercase tracking-[0.2em] text-sky-400">
+            SÁNG TẠO + CÔNG NGHỆ
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+            Không chỉ để xem.<br />
+            <span class="text-zinc-400">Để trải nghiệm.</span>
+          </h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Kết hợp tư duy thẩm mỹ và công nghệ web hiện đại để tạo nên những điểm chạm sống động, dễ nhớ và mang dấu ấn cá nhân rõ nét.
+          </p>
+
+          <ul class="space-y-3 pt-1">
+            <li class="flex items-center gap-3 text-sm text-zinc-200">
+              <span class="w-6 h-6 rounded-md bg-sky-500/15 border border-sky-400/30 text-sky-300 font-mono text-xs flex items-center justify-center">01</span>
+              <span>Design &amp; Creative</span>
+            </li>
+            <li class="flex items-center gap-3 text-sm text-zinc-200">
+              <span class="w-6 h-6 rounded-md bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 font-mono text-xs flex items-center justify-center">02</span>
+              <span>Web tương tác</span>
+            </li>
+            <li class="flex items-center gap-3 text-sm text-zinc-200">
+              <span class="w-6 h-6 rounded-md bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-300 font-mono text-xs flex items-center justify-center">03</span>
+              <span>Hình ảnh &amp; nội dung</span>
+            </li>
+          </ul>
+
+          <div class="pt-2">
+            <a href="#portfolio" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-sm transition">
+              <span>Khám phá dự án</span>
+              <span>↓</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PORTFOLIO & PRACTICE SECTION ("Dự án & thực hành") -->
+    <section id="portfolio" class="py-24 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto border-t border-white/5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-[0.25em] text-zinc-500">Selected Work</span>
+          <h2 class="mt-2 text-3xl sm:text-5xl font-black tracking-tight text-white">Dự án &amp; thực hành</h2>
+        </div>
+        <p class="text-sm text-zinc-400 max-w-md">
+          Nhấn vào từng hạng mục để xem chi tiết concept, quy trình thực hiện và bản xem trước tương tác.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card 1: 3D -->
+        <article
+          data-project="3d"
+          class="project-card group cursor-pointer rounded-2xl bg-zinc-900/70 hover:bg-zinc-900 border border-white/10 hover:border-sky-400/40 p-6 transition-all duration-300 flex flex-col justify-between shadow-xl"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-3xl font-black font-mono text-sky-400">3D</span>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-white/5 text-zinc-400 group-hover:text-white transition">
+                Interactive 3D &amp; Motion
+              </span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-sky-300 transition">
+              Interactive 3D &amp; Motion
+            </h3>
+            <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+              Thử nghiệm thẻ tương tác nghiêng 3D, hiệu ứng chiều sâu không gian, chuyển động mượt mà và ánh sáng phản chiếu theo con trỏ.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-zinc-300">
+            <span>3D Tilt • Motion • Particles</span>
+            <span class="text-sky-400 group-hover:translate-x-1 transition-transform">Xem chi tiết →</span>
+          </div>
+        </article>
+
+        <!-- Card 2: MKT -->
+        <article
+          data-project="mkt"
+          class="project-card group cursor-pointer rounded-2xl bg-zinc-900/70 hover:bg-zinc-900 border border-white/10 hover:border-indigo-400/40 p-6 transition-all duration-300 flex flex-col justify-between shadow-xl"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-3xl font-black font-mono text-indigo-400">MKT</span>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-white/5 text-zinc-400 group-hover:text-white transition">
+                Marketing &amp; Brand Case Study
+              </span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-indigo-300 transition">
+              Marketing &amp; Brand Case Study
+            </h3>
+            <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+              Xây dựng định vị thương hiệu cá nhân, thông điệp chiến dịch, tối ưu phễu chú ý và trải nghiệm Landing Page chuyển đổi.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-zinc-300">
+            <span>Brand Positioning • Campaign • UX</span>
+            <span class="text-indigo-400 group-hover:translate-x-1 transition-transform">Xem chi tiết →</span>
+          </div>
+        </article>
+
+        <!-- Card 3: CRE -->
+        <article
+          data-project="cre"
+          class="project-card group cursor-pointer rounded-2xl bg-zinc-900/70 hover:bg-zinc-900 border border-white/10 hover:border-fuchsia-400/40 p-6 transition-all duration-300 flex flex-col justify-between shadow-xl"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-3xl font-black font-mono text-fuchsia-400">CRE</span>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-white/5 text-zinc-400 group-hover:text-white transition">
+                Creative Content &amp; Visual Design
+              </span>
+            </div>
+            <h3 class="text-xl font-bold text-white group-hover:text-fuchsia-300 transition">
+              Creative Content &amp; Visual Design
+            </h3>
+            <p class="mt-2.5 text-sm text-zinc-400 leading-relaxed">
+              Sản xuất bộ nhận diện hình ảnh, poster số, storytelling đa nền tảng và các bản concept thiết kế mang tính thử nghiệm cao.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-zinc-300">
+            <span>Visual System • Content • Art</span>
+            <span class="text-fuchsia-400 group-hover:translate-x-1 transition-transform">Xem chi tiết →</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. CONTACT SECTION ("Kết nối với mình") & FOOTER -->
+    <section id="contact" class="py-24 px-4 sm:px-8 lg:px-12 max-w-5xl mx-auto border-t border-white/5">
+      <div class="rounded-3xl bg-zinc-900/80 border border-white/10 p-8 sm:p-12 text-center shadow-2xl">
+        <span class="text-xs font-mono uppercase tracking-[0.25em] text-sky-400">Get In Touch</span>
+        <h2 class="mt-3 text-3xl sm:text-5xl font-black tracking-tight text-white">
+          Kết nối với mình
+        </h2>
+        <p class="mt-4 text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
+          Có ý tưởng thiết kế, dự án sáng tạo hoặc muốn hợp tác cùng <strong class="text-zinc-200">Vu Manh Lam designer</strong>? Gửi email trực tiếp hoặc sao chép địa chỉ liên hệ bên dưới.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a
+            id="mailToLink"
+            href="mailto:vumanhlam.designer@example.com?subject=H%E1%BB%A3p%20t%C3%A1c%20d%E1%BB%B1%20%C3%A1n%20-%20Vu%20Manh%20Lam%20Designer"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-zinc-950 font-bold text-sm hover:bg-zinc-200 transition"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span id="contactEmailLabel">vumanhlam.designer@example.com</span>
+          </a>
+
+          <button
+            id="copyEmailBtn"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold text-sm border border-white/10 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Sao chép Email</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-zinc-400">
+        <p class="font-medium text-zinc-200">
+          Made by <span class="font-bold text-white">Vu Manh Lam designer</span>
+        </p>
+        <p class="text-zinc-500 font-mono text-xs">
+          © <span id="currentYear">2026</span> Interactive Dark Portfolio
+        </p>
+      </footer>
+    </section>
+
+  </div>
+
+  <!-- MODAL CHI TIẾT DỰ ÁN (3D / MKT / CRE) -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-white/15 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modalProjectTag" class="text-xs font-mono uppercase tracking-wider text-sky-400">CATEGORY</span>
+          <h3 id="modalProjectTitle" class="text-2xl font-black text-white mt-1">Tên dự án</h3>
+        </div>
+        <button id="closeProjectModal" type="button" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <p id="modalProjectDesc" class="text-sm text-zinc-300 leading-relaxed"></p>
+      <div id="modalProjectHighlights" class="space-y-2 pt-2 border-t border-white/10 text-xs text-zinc-400"></div>
+      <div class="pt-3 flex justify-end gap-2">
+        <button id="closeProjectModalBtn" type="button" class="px-4 py-2 rounded-xl bg-white text-zinc-950 font-semibold text-xs hover:bg-zinc-200 transition cursor-pointer">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL / DRAWER "TÙY CHỈNH ẢNH & THÔNG TIN" -->
+  <div id="customizerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-white/15 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Tùy chỉnh ảnh &amp; thông tin</h3>
+          <p class="text-xs text-zinc-400">Cập nhật nhanh ảnh thẻ, ảnh About Me và thông tin cá nhân</p>
+        </div>
+        <button id="closeCustomizerBtn" type="button" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-mono text-zinc-400 mb-1.5">Tên hiển thị</label>
+          <input id="inputDisplayName" type="text" value="Vu Manh Lam" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-zinc-400 mb-1.5">Tagline Hero</label>
+          <input id="inputTagline" type="text" value="Creative Mark" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-mono text-zinc-400 mb-1.5">Giới thiệu ngắn (Hero)</label>
+        <textarea id="inputHeroIntro" rows="2" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-mono text-zinc-400 mb-1.5">Email liên hệ</label>
+        <input id="inputEmail" type="email" value="vumanhlam.designer@example.com" class="w-full bg-zinc-950 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer transition">
+          <span>Chọn ảnh thẻ ID</span>
+          <input id="customBadgeFile" type="file" accept="image/*" class="hidden" />
+        </label>
+        <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer transition">
+          <span>Chọn ảnh About Me</span>
+          <input id="customAboutFile" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
+        <button id="cancelCustomizerBtn" type="button" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 cursor-pointer">
+          Hủy
+        </button>
+        <button id="saveCustomizerBtn" type="button" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-zinc-950 cursor-pointer">
+          Lưu thay đổi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-800/95 border border-white/15 text-xs sm:text-sm text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300">
+    Đã cập nhật
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Cập nhật năm hiện tại
+      const yearEl = document.getElementById('currentYear');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0', 'pointer-events-none');
+        toast.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0', 'pointer-events-none');
+        }, 2500);
+      }
+
+      // 1. MÀN HÌNH LOADING (0% -> 100%) + HẠT BỤI TRÊN NỀN ĐEN THUẦN
+      const loadingScreen = document.getElementById('loadingScreen');
+      const loadingPercent = document.getElementById('loadingPercent');
+      const loadingBar = document.getElementById('loadingBar');
+      const loaderCanvas = document.getElementById('loaderCanvas');
+      const loaderCtx = loaderCanvas.getContext('2d');
+
+      let loaderParticles = [];
+      function resizeLoaderCanvas() {
+        loaderCanvas.width = window.innerWidth;
+        loaderCanvas.height = window.innerHeight;
+        loaderParticles = Array.from({ length: 65 }, () => ({
+          x: Math.random() * loaderCanvas.width,
+          y: Math.random() * loaderCanvas.height,
+          r: Math.random() * 1.5 + 0.4,
+          vy: -(Math.random() * 0.45 + 0.15),
+          alpha: Math.random() * 0.6 + 0.2,
+        }));
+      }
+      resizeLoaderCanvas();
+      window.addEventListener('resize', resizeLoaderCanvas);
+
+      let loaderRunning = true;
+      function drawLoaderDust() {
+        if (!loaderRunning) return;
+        loaderCtx.clearRect(0, 0, loaderCanvas.width, loaderCanvas.height);
+        for (const p of loaderParticles) {
+          p.y += p.vy;
+          if (p.y < -5) p.y = loaderCanvas.height + 5;
+          loaderCtx.beginPath();
+          loaderCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          loaderCtx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+          loaderCtx.fill();
+        }
+        requestAnimationFrame(drawLoaderDust);
+      }
+      drawLoaderDust();
+
+      let currentPct = 0;
+      const pctInterval = setInterval(() => {
+        const step = Math.floor(Math.random() * 9) + 4;
+        currentPct = Math.min(100, currentPct + step);
+        loadingPercent.innerHTML = `${currentPct}<span class="text-2xl sm:text-3xl text-sky-400 ml-1">%</span>`;
+        loadingBar.style.width = `${currentPct}%`;
+
+        if (currentPct >= 100) {
+          clearInterval(pctInterval);
+          setTimeout(() => {
+            loadingScreen.classList.add('opacity-0', 'pointer-events-none');
+            loaderRunning = false;
+            setTimeout(() => {
+              loadingScreen.style.display = 'none';
+            }, 700);
+          }, 260);
+        }
+      }, 65);
+
+      // 7. NỀN STARFIELD / PARTICLE CANVAS TƯƠNG TÁC
+      const starCanvas = document.getElementById('starfieldCanvas');
+      const starCtx = starCanvas.getContext('2d');
+      let stars = [];
+      const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+      function initStarfield() {
+        starCanvas.width = window.innerWidth;
+        starCanvas.height = window.innerHeight;
+        const count = Math.min(140, Math.floor((starCanvas.width * starCanvas.height) / 11000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * starCanvas.width,
+          y: Math.random() * starCanvas.height,
+          z: Math.random() * 2 + 0.5,
+          r: Math.random() * 1.4 + 0.3,
+          a: Math.random() * 0.7 + 0.15,
+        }));
+      }
+      initStarfield();
+
+      window.addEventListener('resize', initStarfield);
+      window.addEventListener('mousemove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+      });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          pointer.x = e.touches[0].clientX;
+          pointer.y = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      function renderStars() {
+        starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+        const offsetX = (pointer.x - starCanvas.width / 2) * 0.015;
+        const offsetY = (pointer.y - starCanvas.height / 2) * 0.015;
+
+        for (const s of stars) {
+          s.y -= 0.18 * s.z;
+          if (s.y < 0) {
+            s.y = starCanvas.height;
+            s.x = Math.random() * starCanvas.width;
+          }
+          const drawX = s.x + offsetX * s.z;
+          const drawY = s.y + offsetY * s.z;
+          starCtx.beginPath();
+          starCtx.arc(drawX, drawY, s.r, 0, Math.PI * 2);
+          starCtx.fillStyle = `rgba(228, 228, 231, ${s.a})`;
+          starCtx.fill();
+        }
+        requestAnimationFrame(renderStars);
+      }
+      renderStars();
+
+      // Active state cho thanh điều hướng Pill
+      const navLinks = document.querySelectorAll('.nav-link');
+      const sectionIds = ['home', 'about', 'portfolio', 'contact'];
+      window.addEventListener('scroll', () => {
+        let currentSection = 'home';
+        for (const id of sectionIds) {
+          const sec = document.getElementById(id);
+          if (sec) {
+            const top = sec.getBoundingClientRect().top;
+            if (top <= 180) currentSection = id;
+          }
+        }
+        navLinks.forEach((link) => {
+          const href = link.getAttribute('href').replace('#', '');
+          if (href === currentSection) {
+            link.classList.add('text-white', 'bg-white/10');
+            link.classList.remove('text-zinc-400');
+          } else {
+            link.classList.remove('text-white', 'bg-white/10');
+            link.classList.add('text-zinc-400');
+          }
+        });
+      }, { passive: true });
+
+      // 3. THẺ ID / LANYARD 3D NGHIÊNG THEO CHUỘT & CHẠM
+      const idBadgeCard = document.getElementById('idBadgeCard');
+      const badgeGlare = document.getElementById('badgeGlare');
+
+      function applyBadgeTilt(clientX, clientY) {
+        const rect = idBadgeCard.getBoundingClientRect();
+        const x = (clientX - rect.left) / rect.width - 0.5;
+        const y = (clientY - rect.top) / rect.height - 0.5;
+        const rotateY = x * 24;
+        const rotateX = -y * 24;
+        idBadgeCard.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        badgeGlare.style.opacity = '1';
+        badgeGlare.style.background = `radial-gradient(circle at ${(x + 0.5) * 100}% ${(y + 0.5) * 100}%, rgba(255,255,255,0.22), transparent 65%)`;
+      }
+
+      function resetBadgeTilt() {
+        idBadgeCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        badgeGlare.style.opacity = '0';
+      }
+
+      idBadgeCard.addEventListener('mousemove', (e) => applyBadgeTilt(e.clientX, e.clientY));
+      idBadgeCard.addEventListener('mouseleave', resetBadgeTilt);
+      idBadgeCard.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          applyBadgeTilt(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      idBadgeCard.addEventListener('touchend', resetBadgeTilt);
+
+      // Chuyển ảnh mẫu & tải ảnh thẻ ID
+      const presetBadgePhotos = [
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80',
+      ];
+      let badgePhotoIdx = 0;
+      const badgePhotoEl = document.getElementById('badgePhoto');
+
+      function cycleBadgePhoto() {
+        badgePhotoIdx = (badgePhotoIdx + 1) % presetBadgePhotos.length;
+        badgePhotoEl.src = presetBadgePhotos[badgePhotoIdx];
+        showToast('Đã chuyển ảnh thẻ ID');
+      }
+
+      document.getElementById('cycleBadgePhotoBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        cycleBadgePhoto();
+      });
+      document.getElementById('cycleBadgePhotoBtnSecondary').addEventListener('click', cycleBadgePhoto);
+
+      function bindFileToImage(inputEl, targetImgEl, label) {
+        inputEl.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !file.type.startsWith('image/')) {
+            showToast('Vui lòng chọn tệp ảnh hợp lệ');
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            targetImgEl.src = ev.target.result;
+            showToast(`Đã cập nhật ${label}`);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      bindFileToImage(document.getElementById('badgeUploadInput'), badgePhotoEl, 'ảnh thẻ cá nhân');
+      bindFileToImage(document.getElementById('customBadgeFile'), badgePhotoEl, 'ảnh thẻ cá nhân');
+
+      // Sinh QR Code SVG động
+      const qrSvg = document.getElementById('dynamicQrSvg');
+      function renderQrMatrix() {
+        const size = 21;
+        let rects = '';
+        // Finder patterns (3 góc)
+        const isFinder = (r, c) => {
+          const inTopLeft = r < 7 && c < 7;
+          const inTopRight = r < 7 && c >= size - 7;
+          const inBottomLeft = r >= size - 7 && c < 7;
+          if (!inTopLeft && !inTopRight && !inBottomLeft) return null;
+          const localR = inBottomLeft ? r - (size - 7) : r;
+          const localC = inTopRight ? c - (size - 7) : c;
+          const border = localR === 0 || localR === 6 || localC === 0 || localC === 6;
+          const center = localR >= 2 && localR <= 4 && localC >= 2 && localC <= 4;
+          return border || center;
+        };
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const finderVal = isFinder(r, c);
+            const active = finderVal !== null ? finderVal : ((r * 7 + c * 13 + 3) % 4 === 0);
+            if (active) {
+              rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+            }
+          }
+        }
+        qrSvg.innerHTML = rects;
+      }
+      renderQrMatrix();
+
+      // 4. ABOUT ME: CHUYỂN LỚP HIỆU ỨNG (Normal / Spider Suit / Neon Glow) & TẢI ẢNH
+      const aboutPortraitImg = document.getElementById('aboutPortraitImg');
+      const layerSpiderMask = document.getElementById('layerSpiderMask');
+      const layerSpiderSuit = document.getElementById('layerSpiderSuit');
+      const layerSpiderWebSvg = document.getElementById('layerSpiderWebSvg');
+      const layerNeonGlow = document.getElementById('layerNeonGlow');
+      const activeLayerBadge = document.getElementById('activeLayerBadge');
+      const layerButtons = document.querySelectorAll('.layer-btn');
+
+      function setPortraitLayer(mode) {
+        layerSpiderMask.classList.add('hidden');
+        layerSpiderSuit.classList.add('hidden');
+        layerSpiderWebSvg.classList.add('hidden');
+        layerNeonGlow.classList.add('hidden');
+
+        if (mode === 'spider') {
+          layerSpiderMask.classList.remove('hidden');
+          layerSpiderSuit.classList.remove('hidden');
+          layerSpiderWebSvg.classList.remove('hidden');
+          activeLayerBadge.textContent = 'Layer: Spider Suit';
+        } else if (mode === 'neon') {
+          layerNeonGlow.classList.remove('hidden');
+          activeLayerBadge.textContent = 'Layer: Neon Glow';
+        } else {
+          activeLayerBadge.textContent = 'Layer: Normal';
+        }
+
+        layerButtons.forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-layer') === mode;
+          if (isCurrent) {
+            btn.className = 'layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-zinc-950 transition cursor-pointer';
+          } else {
+            const l = btn.getAttribute('data-layer');
+            const colorCls = l === 'spider' ? 'text-rose-300 border-rose-500/30' : l === 'neon' ? 'text-sky-300 border-sky-500/30' : 'text-zinc-200 border-white/15';
+            btn.className = `layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 ${colorCls} border transition cursor-pointer`;
+          }
+        });
+      }
+
+      layerButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setPortraitLayer(btn.getAttribute('data-layer')));
+      });
+
+      bindFileToImage(document.getElementById('aboutPortraitInput'), aboutPortraitImg, 'ảnh chân dung About Me');
+      bindFileToImage(document.getElementById('customAboutFile'), aboutPortraitImg, 'ảnh chân dung About Me');
+
+      // 5. MODAL CHI TIẾT DỰ ÁN (3D / MKT / CRE)
+      const projectData = {
+        '3d': {
+          tag: '3D • INTERACTIVE 3D & MOTION',
+          title: 'Interactive 3D & Motion',
+          desc: 'Hệ thống tương tác mô phỏng chiều sâu không gian trên nền web: thẻ ID 3D nghiêng theo chuột/cảm ứng, hiệu ứng ánh sáng động và nền hạt bụi chuyển động mượt mà.',
+          highlights: [
+            '• Tương tác 3D perspective theo con trỏ chuột và màn hình cảm ứng.',
+            '• Hiệu ứng chuyển cảnh mượt mà và tối ưu hiệu năng 60fps.',
+            '• Phù hợp cho portfolio cá nhân, concept sản phẩm và trang giới thiệu sáng tạo.',
+          ],
+        },
+        mkt: {
+          tag: 'MKT • MARKETING & BRAND CASE STUDY',
+          title: 'Marketing & Brand Case Study',
+          desc: 'Định hình thông điệp chủ đạo, xây dựng cấu trúc kể chuyện từ hook mở đầu đến lời kêu gọi hành động (CTA) rõ ràng nhằm tăng mức độ ghi nhớ thương hiệu.',
+          highlights: [
+            '• Xác định giá trị cốt lõi và chân dung người xem mục tiêu.',
+            '• Tối ưu nhịp điệu nội dung và điểm chạm chuyển đổi.',
+            '• Đồng bộ nhận diện giữa hình ảnh, thông điệp và trải nghiệm người dùng.',
+          ],
+        },
+        cre: {
+          tag: 'CRE • CREATIVE CONTENT & VISUAL DESIGN',
+          title: 'Creative Content & Visual Design',
+          desc: 'Kết hợp typography tương phản mạnh, bảng màu tối hiện đại và các lớp hiệu ứng hình ảnh để tạo ra những sản phẩm thị giác giàu cá tính.',
+          highlights: [
+            '• Thiết kế bố cục hiện đại, cân bằng khoảng trắng và độ tương phản.',
+            '• Đa dạng lớp hiệu ứng trực quan và khả năng tùy biến linh hoạt.',
+            '• Tối ưu hiển thị đồng nhất trên điện thoại, máy tính bảng và desktop.',
+          ],
+        },
+      };
+
+      const projectModal = document.getElementById('projectModal');
+      const modalProjectTag = document.getElementById('modalProjectTag');
+      const modalProjectTitle = document.getElementById('modalProjectTitle');
+      const modalProjectDesc = document.getElementById('modalProjectDesc');
+      const modalProjectHighlights = document.getElementById('modalProjectHighlights');
+
+      document.querySelectorAll('.project-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const key = card.getAttribute('data-project');
+          const info = projectData[key];
+          if (!info) return;
+          modalProjectTag.textContent = info.tag;
+          modalProjectTitle.textContent = info.title;
+          modalProjectDesc.textContent = info.desc;
+          modalProjectHighlights.innerHTML = info.highlights.map((h) => `<p>${h}</p>`).join('');
+          projectModal.classList.remove('hidden');
+        });
+      });
+
+      function closeProjectModal() {
+        projectModal.classList.add('hidden');
+      }
+      document.getElementById('closeProjectModal').addEventListener('click', closeProjectModal);
+      document.getElementById('closeProjectModalBtn').addEventListener('click', closeProjectModal);
+      projectModal.addEventListener('click', (e) => {
+        if (e.target === projectModal) closeProjectModal();
+      });
+
+      // 6. SAO CHÉP EMAIL
+      document.getElementById('copyEmailBtn').addEventListener('click', () => {
+        const emailText = document.getElementById('contactEmailLabel').textContent.trim();
+        const ta = document.createElement('textarea');
+        ta.value = emailText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Đã sao chép: ${emailText}`);
+        } catch (err) {
+          showToast('Không thể sao chép tự động');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // 7. MODAL "TÙY CHỈNH ẢNH & THÔNG TIN"
+      const customizerModal = document.getElementById('customizerModal');
+      const inputDisplayName = document.getElementById('inputDisplayName');
+      const inputTagline = document.getElementById('inputTagline');
+      const inputHeroIntro = document.getElementById('inputHeroIntro');
+      const inputEmail = document.getElementById('inputEmail');
+
+      function openCustomizer() {
+        inputHeroIntro.value = document.getElementById('heroIntroText').textContent.trim();
+        customizerModal.classList.remove('hidden');
+      }
+
+      function closeCustomizer() {
+        customizerModal.classList.add('hidden');
+      }
+
+      document.getElementById('openCustomizerBtn').addEventListener('click', openCustomizer);
+      document.getElementById('closeCustomizerBtn').addEventListener('click', closeCustomizer);
+      document.getElementById('cancelCustomizerBtn').addEventListener('click', closeCustomizer);
+      customizerModal.addEventListener('click', (e) => {
+        if (e.target === customizerModal) closeCustomizer();
+      });
+
+      document.getElementById('saveCustomizerBtn').addEventListener('click', () => {
+        const newName = inputDisplayName.value.trim() || 'Vu Manh Lam';
+        const newTagline = inputTagline.value.trim() || 'Creative Mark';
+        const newIntro = inputHeroIntro.value.trim();
+        const newEmail = inputEmail.value.trim() || mlamaep123@gmail.com';
+
+        document.getElementById('aboutName').textContent = newName;
+        document.getElementById('badgeName').textContent = newName.toUpperCase();
+        document.getElementById('heroTaglineText').textContent = newTagline;
+        if (newIntro) {
+          document.getElementById('heroIntroText').textContent = newIntro;
+        }
+        document.getElementById('contactEmailLabel').textContent = newEmail;
+        document.getElementById('mailToLink').setAttribute('href', `mailto:${encodeURIComponent(newEmail)}`);
+
+        closeCustomizer();
+        showToast('Đã lưu thông tin portfolio!');
+      });
+    })();
+  </script>
+</body>
+</html>
+```
